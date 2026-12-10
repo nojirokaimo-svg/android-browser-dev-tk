@@ -1,0 +1,36 @@
+name: Audit Titanium-Kiwi 159.0.8154.58 sources
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/kiwi-ui-port
+    paths:
+      - .github/workflows/kiwi-15958-audit.yml
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: titanium-kiwi-core-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - name: Capture upstream sources after exact completed 158.92 checkpoint restore
+        uses: ./.github/actions/kiwi-build-stage
+        with:
+          restore-key: kiwi-incremental-15892-0488733ea6617a4825e3140166ad61ac2bc241d7-45729295253-1-continue-1
+          require-restore: "true"
+          audit-only: "true"
+          save-key: kiwi-15958-audit-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          titanium-commit: bb64dfe8acd06967aeaaf2a71d05a5b23f7987ae
+          vanadium-commit: f776abbd70ba23ec3f1b4943254455f288e70e02
+          chromium-commit: dddaafb376caed960222ec039fe068737c3bb2db
+          chromium-version: 159.0.8154.58
+          patch-mode: strict
